@@ -87,7 +87,7 @@ O schema padrão das ferramentas que recebem `schema` é `public`.
 | Ferramenta | Descrição |
 |---|---|
 | `usuario_conectado` | Usuário, banco atual e modo MCP |
-| `listar_bancos` | Bancos do cluster |
+| `listar_bancos` | Bancos visíveis ao usuário, com o banco atual |
 | `listar_schemas` | Schemas de usuário |
 | `listar_tabelas` | Tabelas base |
 | `listar_views` | Views e materialized views |
@@ -95,6 +95,7 @@ O schema padrão das ferramentas que recebem `schema` é `public`.
 | `descrever_tabela` | Colunas e chave primária |
 | `descrever_view` | Colunas da view |
 | `descrever_procedure` | Parâmetros |
+| `diagnosticar_objeto` | Existência, definição, dependências e índices numa chamada |
 | `obter_definicao_sql` | `pg_get_viewdef` / `pg_get_functiondef` |
 | `consultar_view` | `SELECT` com `LIMIT` |
 | `executar_consulta` | `SELECT`/`WITH` validado |
@@ -131,7 +132,7 @@ O schema padrão das ferramentas que recebem `schema` é `public`.
 | `PG_COMMAND_TIMEOUT` | `60` | Timeout de comando (segundos) |
 | `PG_ENABLE_PERFORMANCE_STATS` | `false` | Libera estatísticas de runtime |
 
-`consultas_lentas` lê `pg_stat_statements`. A extensão precisa existir no banco (`CREATE EXTENSION pg_stat_statements`).
+`consultas_lentas` lê `pg_stat_statements`. Se a extensão não existir, a tool informa "extensão não instalada". `listar_bancos` inclui o banco atual e só os bancos visíveis ao usuário.
 
 ## Segurança
 

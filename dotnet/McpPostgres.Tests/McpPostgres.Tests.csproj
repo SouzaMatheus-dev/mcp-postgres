@@ -22,4 +22,8 @@
     <ProjectReference Include="..\McpPostgres\McpPostgres.csproj" />
   </ItemGroup>
 
+  <ItemGroup>
+    <None Include="..\McpPostgres\README.md" Link="README.md" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
 </Project>

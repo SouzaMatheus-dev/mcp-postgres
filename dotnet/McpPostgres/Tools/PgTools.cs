@@ -31,15 +31,18 @@ public sealed class PgTools(McpConfig config, PgExecutor executor)
     [McpServerTool, Description("Lista bancos de dados do cluster visíveis para o usuário conectado.")]
     public string ListarBancos()
     {
-        return executor.Execute(
+        var result = executor.Execute(
             """
-            SELECT datname AS name,
+            SELECT current_database() AS banco_atual,
+                   datname AS name,
                    pg_encoding_to_char(encoding) AS encoding,
                    datallowconn AS permite_conexao
             FROM pg_database
             WHERE datistemplate = false
             ORDER BY datname
             """);
+        return result + Environment.NewLine +
+               "A lista mostra só os bancos visíveis ao usuário conectado; ausência de um nome não prova que o banco não existe.";
     }
 
     [McpServerTool, Description("Lista schemas de usuário do banco (exclui pg_catalog e information_schema).")]
@@ -172,11 +175,14 @@ public sealed class PgTools(McpConfig config, PgExecutor executor)
               AND n.nspname = @schema
             ORDER BY a.attnum
             """;
-        return executor.Execute(
+        var result = executor.Execute(
             sql,
             Db(database),
             new NpgsqlParameter("view", view),
             new NpgsqlParameter("schema", schema));
+        return result.Contains("(0 linha", StringComparison.Ordinal)
+            ? $"Objeto não encontrado: view {schema}.{view}."
+            : result;
     }
 
     [McpServerTool, Description("Mostra parâmetros, tipos e direção de uma function ou procedure.")]
@@ -201,11 +207,39 @@ public sealed class PgTools(McpConfig config, PgExecutor executor)
               AND n.nspname = @schema
             ORDER BY args.ord
             """;
-        return executor.Execute(
+        var result = executor.Execute(
             sql,
             Db(database),
             new NpgsqlParameter("procedure", procedure),
             new NpgsqlParameter("schema", schema));
+        return result.Contains("(0 linha", StringComparison.Ordinal)
+            ? $"Objeto não encontrado: function/procedure {schema}.{procedure}."
+            : result;
+    }
+
+    [McpServerTool, Description("Uma chamada: existência, definição, dependências e índices do objeto. Use antes de descrever e listar em separado.")]
+    public string DiagnosticarObjeto(string objeto, string database = "", string schema = "public")
+    {
+        if (!IsSafeIdentifier(schema) || !IsSafeIdentifier(objeto))
+        {
+            return "schema e objeto devem ser identificadores simples.";
+        }
+
+        var definicao = ObterDefinicaoSql(objeto, database, schema);
+        var tabela = DescreverTabela(objeto, database, schema);
+        var deps = ListarDependencias(objeto, database, schema);
+        var indices = ListarIndices(database, schema, objeto);
+        var existe = !definicao.Contains("não encontrado", StringComparison.OrdinalIgnoreCase) ||
+                     !tabela.Contains("(0 linha", StringComparison.Ordinal);
+        return
+            "tool=diagnosticar_objeto" + Environment.NewLine +
+            "verdict=" + (existe ? "FOUND" : "NOT_FOUND") + Environment.NewLine +
+            "objeto=" + schema + "." + objeto + Environment.NewLine +
+            "next=" + (existe ? "aprofundar só a seção necessária" : "buscar_objeto pelo nome") + Environment.NewLine +
+            Environment.NewLine + "=== definicao ===" + Environment.NewLine + definicao + Environment.NewLine +
+            Environment.NewLine + "=== tabela ===" + Environment.NewLine + tabela + Environment.NewLine +
+            Environment.NewLine + "=== dependencias ===" + Environment.NewLine + deps + Environment.NewLine +
+            Environment.NewLine + "=== indices ===" + Environment.NewLine + indices;
     }
 
     [McpServerTool, Description("Retorna a definição SQL de uma view, materialized view, function ou procedure.")]
@@ -263,7 +297,10 @@ public sealed class PgTools(McpConfig config, PgExecutor executor)
         }
 
         var sql = string.Join("\nUNION ALL\n", parts) + "\nORDER BY schema_name, object_name, tipo";
-        return executor.Execute(sql, Db(database), parameters.ToArray());
+        var result = executor.Execute(sql, Db(database), parameters.ToArray());
+        return result.Contains("(0 linha", StringComparison.Ordinal)
+            ? $"Objeto não encontrado: {schema}.{objeto}."
+            : result;
     }
 
     [McpServerTool, Description("Consulta uma view com LIMIT (somente leitura).")]
@@ -1044,7 +1081,11 @@ public sealed class PgTools(McpConfig config, PgExecutor executor)
             ORDER BY mean_exec_time DESC
             LIMIT {limite}
             """;
-        return executor.Execute(sql, Db(database));
+        var result = executor.Execute(sql, Db(database));
+        return result.Contains("pg_stat_statements", StringComparison.OrdinalIgnoreCase) &&
+               result.Contains("não existe", StringComparison.OrdinalIgnoreCase)
+            ? result + " Extensão pg_stat_statements não instalada neste banco."
+            : result;
     }
 
     [McpServerTool, Description("Lista índices sem leituras (idx_scan = 0). Requer PG_ENABLE_PERFORMANCE_STATS=true.")]
