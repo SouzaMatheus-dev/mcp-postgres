@@ -10,7 +10,7 @@
 
     <!-- NuGet -->
     <PackageId>McpPostgres</PackageId>
-    <Version>0.1.0</Version>
+    <Version>0.1.2</Version>
     <Authors>matneves</Authors>
     <Company>SouzaMatheus-dev</Company>
     <Description>Servidor MCP especialista em PostgreSQL: mapeamento, auditoria e consultas somente leitura.</Description>

@@ -99,7 +99,7 @@ Arquivos JSON em [`docs/examples/`](docs/examples/):
 | Ferramenta | Descrição |
 |---|---|
 | `usuario_conectado` | Usuário, banco atual e modo MCP |
-| `listar_bancos` | Bancos do cluster |
+| `listar_bancos` | Bancos visíveis ao usuário, com o banco atual |
 | `listar_schemas` | Schemas de usuário |
 | `listar_tabelas` | Tabelas base |
 | `listar_views` | Views e materialized views |
@@ -107,6 +107,7 @@ Arquivos JSON em [`docs/examples/`](docs/examples/):
 | `descrever_tabela` | Colunas de tabela |
 | `descrever_view` | Colunas de view |
 | `descrever_procedure` | Parâmetros de function/procedure |
+| `diagnosticar_objeto` | Existência, definição, dependências e índices numa chamada |
 | `obter_definicao_sql` | Definição SQL do objeto |
 | `consultar_view` | `SELECT` com `LIMIT` em view |
 | `executar_consulta` | `SELECT`/`WITH` validado |

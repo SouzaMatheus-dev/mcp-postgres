@@ -66,7 +66,7 @@ internal static class ResultFormatter
         var truncated = reader.Read();
         if (truncated)
         {
-            output.AppendLine($"... resultado truncado em {maxRows} linhas ...");
+            output.AppendLine($"... resultado truncado: exibidas {count} linhas (limite {maxRows}). Refine com filtro, schema ou LIMIT menor.");
         }
 
         output.AppendLine($"({count} linha(s) exibida(s))");
